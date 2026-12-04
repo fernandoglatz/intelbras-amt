@@ -74,7 +74,7 @@ client does with it today. The **code** is the model byte the panel reports
 
 | Model | Code | Zones / partitions / PGMs | Status layout | Discovery name | Min. firmware for Guardian (main / Ethernet) | This client |
 |-------|------|---------------------------|---------------|----------------|----------------------------------------------|-------------|
-| **AMT 1016 NET** | `0x61` (97) | 48 / 2 / 2 | `0x17`, 2018 layout | `AMT1016 NET` | 4.1 / 3.0 | **Supported, tested live** (fw 2.6) |
+| **AMT 1016 NET** | `0x61` (97) | 48 / 2 / 2 | `0x17`, 2018 layout | `AMT1016 NET` | 4.1 / 3.0 | **Supported, tested live** (fw 2.6 and 4.6) |
 | AMT 2018 E/EG | `0x1E` (30) | 48 / 2 / 2 | `0x17`, 2018 layout | `AMT2018E/EG` | 7.7 / 4.0 | Supported, untested |
 | AMT 2118 EG | `0x2E` (46) | 48 / 2 / 2 | `0x17`, 2018 layout | `AMT2118E/EG` | any | Supported, untested |
 | AMT 2016 E3G | `0x31` (49) | 48 / 2 / 2 | `0x17`, 2018 layout | `AMT2016 E3G` | any | Supported, untested |
@@ -419,8 +419,16 @@ src/intelbras_amt/
   config.py     flags > environment > .env
   cli.py        command line
 tests/          live-captured frames + a threaded fake panel
+tools/          decode_firmware.py: decode the official updater images to a flat binary
 docs/           PROTOCOL.md, PROTOCOL-V2.md, CLOUD.md
 ```
+
+`tools/decode_firmware.py` is an offline analysis helper, not part of the
+client: the panels' `.4xx`/`.8xx` updater files are obfuscated Intel HEX
+(every hex-digit character is `<< 1`, with the nibbles of each byte swapped),
+and it turns one into a flat image (`python3 tools/decode_firmware.py IMAGE
+OUT.bin`). It never talks to a panel. The images themselves are not in the
+repo.
 
 The test fixtures are real frames captured from an AMT 1016 NET, with the
 password and MAC removed. A threaded fake panel drives the client and CLI

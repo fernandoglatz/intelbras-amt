@@ -298,6 +298,15 @@ ASCII (`31 32 33 34`), no CRC, `21` delimiters:
 02 E9 E4 F0    open zones
 ```
 
+On **firmware 4.6** the same 1016 NET stopped blanket-ACKing and now answers
+`E9` with real reply codes: a single `5A` (partial status) read returned
+`E1` "wrong password" (live, 2026-12-03). So 4.6 actually enforces the `E9`
+password, which 2.6 did not. The 6-digit remote-access password that the `E7`
+path uses (`.env`) was rejected; the apps' `E9` examples all use the panel's
+keypad/user password (e.g. `1234`) instead, which is the likely value 4.6
+expects here — not yet confirmed live. `build_e9()` itself is byte-for-byte
+correct (see the vectors in `tests/test_protocol_commands.py`).
+
 Status replies in this family, raw offsets (`raw[0]` = length byte), from
 Guardian's `ISECNetParserHelper` and confirmed by independent projects:
 
@@ -380,8 +389,8 @@ Same panel, two different "ISECMobile" headers:
 | App | Header | Password | Transport | Works on fw 2.60? |
 |-----|--------|----------|-----------|-------------------|
 | AMT Remoto Mobile | `E7` (231) | hex-packed (`"1234"`→`12 34`) | **direct TCP 9009** | **yes** (this client) |
-| AMT Mobile V3 | `E9` (233) | ASCII | cloud `:9016` / IP receiver | no (bare ACK) |
-| Guardian | `E9` via SDK | ASCII | cloud `:9015` / IP receiver | no (needs fw 4.10) |
+| AMT Mobile V3 | `E9` (233) | ASCII | cloud `:9016` / IP receiver | no (bare ACK; fw 4.6 answers real reply codes) |
+| Guardian | `E9` via SDK | ASCII | cloud `:9015` / IP receiver | no (needs fw 4.10; the test panel is now on 4.6) |
 
 So this client follows the AMT Remoto `E7`/direct path on purpose: it is the
 only one the panel answers locally.

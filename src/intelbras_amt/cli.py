@@ -173,7 +173,15 @@ def build_parser() -> argparse.ArgumentParser:
     raw = sub.add_parser("raw", help="send any E7 command (hex, command byte first); unknown commands can hang the panel")
     raw.add_argument("data", type=_hex)
     raw.add_argument("--yes", action="store_true", help="needed unless it is a read every model supports")
-    e9 = sub.add_parser("e9", help="send one E9 frame (the cloud apps' format); old firmware only ACKs it")
+    e9 = sub.add_parser(
+        "e9",
+        help="send one E9 frame (the cloud apps' format); fw 2.6 only ACKs it, fw 4.6 enforces its password",
+        epilog=(
+            "The E9 family authenticates with the panel's keypad/user password (the apps' "
+            "examples use it), not the 6-digit remote-access password the E7 commands use; "
+            "pass it with --password."
+        ),
+    )
     e9.add_argument("data", type=_hex, help="command bytes, e.g. '5a' (partial status)")
     e9.add_argument("--yes", action="store_true", help="needed unless the command only reads")
 
